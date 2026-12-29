@@ -1,0 +1,50 @@
+create table Clientes (
+	e_mail			varchar(20),  -- String de tamaño variable con un máximo de 20 carácteres
+	Nombre			varchar(25) not null, -- No se admiten valores vacíos (El número "0" y los espacio en blanco no se consideran vacíos) 
+	Ap1				varchar(25) not null, 
+    Ap2				varchar(25), 
+    Ciudad			varchar(50) not null,
+    Direccion		varchar(150) not null,
+    Fec_Alta 		date, -- Almacenará una fecha 
+    constraint PK_Clientes primary key (e_mail) -- Clave primaria de esta tabla
+); 
+
+create table Tipos_Productos (
+	Tipo 		varchar(25),
+    Descripcion varchar(100),
+    constraint PK_Tipos_Productos primary key (Tipo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci; 
+
+
+create table Productos (
+	Cod_Producto		numeric(7,0), -- Número de 7 dígitos sin decimales
+    Nombre					varchar(25) not null,
+    Marca					varchar(25) not null,
+    Descripcion				varchar(150),
+    Stock					numeric(8,0) not null,
+    Precio					decimal(8,2) not null, -- Número de 8 dígitos de los cuales 2 son decimales
+    Tipo 					varchar(25), 
+    constraint PK_Productos primary key (Cod_Producto),
+    constraint FK_Productos_Tipo foreign key (Tipo)
+		references Tipos_Productos(Tipo) 
+        on delete cascade -- Si se elimina la tupla "padre", también se eliminan todas las hijas
+        on update cascade -- Si se actualiza la tuple "padre", también se actualizan todas las hijas
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci; 
+
+
+create table Ventas (
+	e_mail			varchar(20), 
+	Cod_Producto	numeric(7,0),
+    Fecha 			date,
+    Cantidad 		decimal(7,0) default 1 not null, -- Valor por defecto si no se informa 
+	constraint PK_Ventas primary key (e_mail, Cod_Producto, Fecha),
+    constraint FK_Venta_Cliente foreign key (e_mail) 
+		references Clientes(e_mail)
+        on delete cascade -- Si se elimina la tupla "padre" se eliminarán automáticamente todas la hijas
+        on update cascade, -- Si se actualiza la PK de la tupla "padre" también se actualizan todas las hijas
+	constraint FK_Venta_Producto foreign key (Cod_Producto)
+		references Productos(Cod_Producto) 
+        on delete cascade
+        on update cascade, 
+	constraint CH_Venta_Cantidad check (Cantidad > 0) -- Restricción // es redundante por el "default" definido
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci; 
